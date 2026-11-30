@@ -11,7 +11,7 @@ async function fetchFeed(feed) {
     const response = await fetch(feed.url, {
       headers: {
         Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9',
-        'User-Agent': 'Newdaily/0.1 (personal morning news reader)',
+        'User-Agent': 'Newsdaily/0.1 (personal morning news reader)',
       },
       signal: AbortSignal.timeout(feedTimeout),
     })
@@ -85,9 +85,9 @@ function responseForTopic(topic, feedResults, updatedAt) {
   }
 }
 
-export async function fetchTopic(topic) {
+export async function fetchTopic(topic, feeds = FEEDS) {
   const selectedFeeds =
-    topic === 'home' ? FEEDS : FEEDS.filter((feed) => feed.topic === topic)
+    topic === 'home' ? feeds : feeds.filter((feed) => feed.topic === topic)
   const results = await Promise.all(selectedFeeds.map(fetchFeed))
 
   return responseForTopic(topic, results, new Date().toISOString())

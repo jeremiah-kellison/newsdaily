@@ -1,4 +1,4 @@
-# Newdaily
+# Newsdaily
 
 A calm, local-first morning news briefing built with React, TypeScript, Vite, and Express.
 
@@ -15,23 +15,35 @@ Open the address printed by Vite (normally `http://127.0.0.1:5173`). Local devel
 
 ## GitHub Pages
 
-The public Pages site uses a static news snapshot because GitHub Pages cannot run the Express server. A GitHub Actions workflow builds and publishes the site when changes reach `main`, once each morning, or when manually started from the Actions tab. Scheduled runs are approximate and may be delayed by GitHub.
+GitHub Pages hosts the public site, while a Cloudflare Worker provides live feed requests. A GitHub Actions workflow still publishes a daily snapshot as a fallback and when the Worker is not configured.
 
 To enable hosting:
 
 1. Push this repository to GitHub.
 2. In **Settings → Pages**, set the source to **GitHub Actions**.
-3. Run **Deploy Newdaily to GitHub Pages** from the Actions tab, or wait for the next push/scheduled run.
+3. Run **Deploy Newsdaily to GitHub Pages** from the Actions tab, or wait for the next push/scheduled run.
 
-The site URL is `https://jeremiah-kellison.github.io/newsdaily/`. The public snapshot omits NPR because its RSS feed is marked “For Personal Use Only.” The hosted site is public and has no sign-in; anyone can read it.
+The site URL is `https://jeremiah-kellison.github.io/newsdaily/`. The hosted site is public and has no sign-in; anyone can read it.
 
-The daily schedule runs at 15:15 UTC (about 7:15 a.m. Pacific Standard Time / 8:15 a.m. Pacific Daylight Time). Manual workflow runs are available if feeds need a refresh sooner.
+The daily schedule runs at 15:15 UTC (about 7:15 a.m. Pacific Standard Time / 8:15 a.m. Pacific Daylight Time). Scheduled runs are approximate and may be delayed by GitHub. The public snapshot omits NPR because its RSS feed is marked “For Personal Use Only.”
+
+### Enable live refresh
+
+The Refresh button queries the Worker and updates only the current visitor’s page; it does not republish the shared snapshot. The Worker bypasses its short cache for manual refreshes. If live requests fail, the page falls back to the latest daily snapshot.
+
+1. Install dependencies with `npm.cmd install`.
+2. Log in to Cloudflare with `npx.cmd wrangler login`.
+3. Deploy the Worker with `npm.cmd run deploy:worker`. Wrangler prints its public `workers.dev` URL.
+4. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and add a repository variable named `VITE_FEED_API_URL` with that Worker URL (for example, `https://newsdaily-feed.your-account.workers.dev`).
+5. Run **Deploy Newsdaily to GitHub Pages** from the Actions tab to rebuild the frontend with the Worker URL.
+
+The Worker only allows browser requests from `https://jeremiah-kellison.github.io`. If you later use a custom Pages domain, update `PAGES_ORIGIN` in [wrangler.toml](./wrangler.toml) and redeploy the Worker.
 
 ## Sources and previews
 
-The site includes Home, U.S., World, and California sections, with up to 10 recent stories per section. The public snapshot uses feeds from The New York Times, The Guardian, and the Los Angeles Times; local development also includes NPR.
+The site includes Home, U.S., World, and California sections, with up to 10 recent stories per section. Public snapshots and live Worker responses use feeds from The New York Times, The Guardian, and the Los Angeles Times; local development also includes NPR.
 
-Brief previews come from each publisher’s RSS feed and link to the original reporting. Newdaily does not generate summaries or reproduce full articles. Public feed availability and reuse terms can change; confirm source terms before expanding distribution.
+Brief previews come from each publisher’s RSS feed and link to the original reporting. Newsdaily does not generate summaries or reproduce full articles. Public feed availability and reuse terms can change; confirm source terms before expanding distribution.
 
 The first version has no accounts, saved settings, or scheduled email delivery.
 

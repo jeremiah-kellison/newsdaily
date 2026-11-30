@@ -1,4 +1,4 @@
-name: Deploy Newdaily to GitHub Pages
+name: Deploy Newsdaily to GitHub Pages
 
 on:
   push:
@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Build site and daily snapshot
         run: npm run build
+        env:
+          VITE_FEED_API_URL: ${{ vars.VITE_FEED_API_URL }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -3,6 +3,7 @@ import './App.css'
 import type { FeedResponse, NewsSnapshot, Story, Topic } from './types'
 
 const basePath = import.meta.env.BASE_URL
+const liveFeedApiUrl = (import.meta.env.VITE_FEED_API_URL ?? '').replace(/\/+$/, '')
 const navigation: { id: Topic; label: string; icon: string; href: string }[] = [
   { id: 'home', label: 'Home', icon: 'home', href: basePath },
   { id: 'us', label: 'U.S.', icon: 'flag', href: `${basePath}#/us` },
@@ -264,16 +265,57 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController()
+    const readStaticSnapshot = async () => {
+      const response = await fetch(`${import.meta.env.BASE_URL}news.json`, {
+        signal: controller.signal,
+      })
+      if (!response.ok) {
+        throw new Error('The daily news snapshot could not be loaded.')
+      }
+
+      const snapshot: NewsSnapshot = await response.json()
+      return snapshot.sections[topic]
+    }
+
+    const readLiveFeed = async (forceRefresh: boolean) => {
+      const endpoint = import.meta.env.DEV
+        ? `/api/stories?topic=${topic}`
+        : `${liveFeedApiUrl}/api/stories?topic=${topic}${forceRefresh ? '&refresh=1' : ''}`
+      const response = await fetch(endpoint, {
+        cache: 'no-store',
+        signal: controller.signal,
+      })
+      const data: FeedResponse = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'The live news feeds could not be loaded.')
+      }
+
+      return data
+    }
+
     const fetchStories = async () => {
       try {
-        const endpoint = import.meta.env.DEV
-          ? `/api/stories?topic=${topic}`
-          : `${import.meta.env.BASE_URL}news.json`
-        const response = await fetch(endpoint, {
-          signal: controller.signal,
-        })
-        const payload: FeedResponse | NewsSnapshot = await response.json()
-        const data = 'sections' in payload ? payload.sections[topic] : payload
+        let data: FeedResponse
+        let refreshWarning: string | null = null
+
+        if (import.meta.env.DEV) {
+          data = await readLiveFeed(false)
+        } else if (liveFeedApiUrl) {
+          try {
+            data = await readLiveFeed(refreshVersion > 0)
+          } catch {
+            if (controller.signal.aborted) {
+              return
+            }
+
+            data = await readStaticSnapshot()
+            refreshWarning =
+              'Live refresh is unavailable right now. Showing the latest daily snapshot.'
+          }
+        } else {
+          data = await readStaticSnapshot()
+        }
 
         if (controller.signal.aborted) {
           return
@@ -281,10 +323,7 @@ function App() {
 
         setFeed(data)
         setNow(new Date())
-        setError(
-          data.message ||
-            (response.ok ? null : 'The news feeds could not be loaded.'),
-        )
+        setError(refreshWarning || data.message || null)
       } catch (reason) {
         if (controller.signal.aborted) {
           return
@@ -350,6 +389,13 @@ function App() {
   }
 
   function refreshStories() {
+    if (!import.meta.env.DEV && !liveFeedApiUrl) {
+      setError(
+        'On-demand updates are not configured yet. Showing the latest daily snapshot.',
+      )
+      return
+    }
+
     setLoading(true)
     setError(null)
     setRefreshVersion((version) => version + 1)
@@ -509,6 +555,12 @@ function App() {
                 ))}
               </ul>
             </details>
+          )}
+
+          {error && stories.length > 0 && (
+            <p className="feed-notice" role="status">
+              {error}
+            </p>
           )}
 
           {loading && stories.length === 0 ? (
