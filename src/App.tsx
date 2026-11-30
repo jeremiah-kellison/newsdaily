@@ -293,7 +293,7 @@ function App() {
         setFeed(null)
         setError(
           reason instanceof Error && reason.name !== 'AbortError'
-            ? 'Newdaily could not load its news data. Check your connection, then try again.'
+            ? 'Newsdaily could not load its news data. Check your connection, then try again.'
             : 'The news feeds could not be loaded. Please try again.',
         )
       } finally {
@@ -392,7 +392,7 @@ function App() {
           <span className="brand-mark" aria-hidden="true">
             <Icon name="sun" />
           </span>
-          <span>newdaily</span>
+          <span>newsdaily</span>
         </a>
         <p className="topbar-note">A little news. A little context.</p>
         <div className="topbar-actions">
