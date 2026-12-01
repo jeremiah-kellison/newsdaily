@@ -3,7 +3,7 @@ import { FEEDS, PAGES_FEEDS, TOPICS } from './feeds.js'
 import { mergeStories, storyFromItem } from './feed-utils.js'
 
 const parser = new Parser()
-const storyLimit = 10
+const storyLimit = 9
 const feedTimeout = 12_000
 
 async function fetchFeed(feed) {

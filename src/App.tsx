@@ -18,7 +18,7 @@ const navigation: { id: Topic; label: string; icon: string; href: string }[] = [
 
 const topicCopy: Record<Topic, { title: string; description: string }> = {
   home: {
-    title: 'The morning brief',
+    title: 'Latest stories',
     description: 'A little context for the day, without the noise.',
   },
   us: {
@@ -203,12 +203,11 @@ function FeaturedStory({ story }: { story: Story }) {
   )
 }
 
-function StoryCard({ story, index }: { story: Story; index: number }) {
+function StoryCard({ story }: { story: Story }) {
   return (
     <article className="story-card">
       <div className="card-topline">
         <span className="card-section">{story.section}</span>
-        <span className="card-index">{String(index + 1).padStart(2, '0')}</span>
       </div>
       <h2>
         <a href={story.link} rel="noreferrer" target="_blank">
@@ -467,7 +466,7 @@ function App() {
         <aside className="sidebar">
           <div className="edition-label">
             <span className="live-dot" />
-            YOUR DAILY EDITION
+            NEWS AT A GLANCE
           </div>
           <nav aria-label="News sections" className="section-nav">
             {navigation.map((item) => (
@@ -489,14 +488,14 @@ function App() {
             <div className="note-icon">
               <Icon name="clock" />
             </div>
-            <p className="note-title">Made for your morning</p>
+            <p className="note-title">A clearer view of the news</p>
             <p className="note-copy">
-              The important stories, with room to explore at your own pace.
+              Reporting from a range of trusted publishers.
             </p>
           </div>
 
           <div className="source-list">
-            <p className="source-list-title">IN THIS EDITION</p>
+            <p className="source-list-title">NEWS SOURCES</p>
             {publishers.map(([name, homepage]) => (
               <a
                 href={homepage}
@@ -584,8 +583,8 @@ function App() {
           ) : stories.length > 0 ? (
             <div className="story-grid">
               <FeaturedStory story={stories[0]} />
-              {stories.slice(1).map((story, index) => (
-                <StoryCard index={index + 1} key={story.id} story={story} />
+              {stories.slice(1).map((story) => (
+                <StoryCard key={story.id} story={story} />
               ))}
             </div>
           ) : !loading ? (

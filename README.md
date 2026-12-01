@@ -37,11 +37,13 @@ The Refresh button queries the Worker and updates only the current visitor’s p
 4. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and add a repository variable named `VITE_FEED_API_URL` with that Worker URL (for example, `https://newsdaily-feed.your-account.workers.dev`).
 5. Run **Deploy Newsdaily to GitHub Pages** from the Actions tab to rebuild the frontend with the Worker URL.
 
+Worker logs are enabled. After deploying, view them in the Cloudflare dashboard under **Workers & Pages → newsdaily-feed → Observability**. Invocation logs and messages written with `console.warn` or `console.error` are collected there.
+
 The Worker only allows browser requests from `https://jeremiah-kellison.github.io`. If you later use a custom Pages domain, update `PAGES_ORIGIN` in [wrangler.toml](./wrangler.toml) and redeploy the Worker.
 
 ## Sources and previews
 
-The site includes Home, U.S., World, and California sections, with up to 10 recent stories per section. Public snapshots and live Worker responses use feeds from The New York Times, The Guardian, and the Los Angeles Times; local development also includes NPR.
+The site includes Home, U.S., World, and California sections, with up to 9 recent stories per section. Public snapshots and live Worker responses use feeds from The New York Times, The Guardian, and the Los Angeles Times; local development also includes NPR.
 
 Brief previews come from each publisher’s RSS feed and link to the original reporting. Newsdaily does not generate summaries or reproduce full articles. Public feed availability and reuse terms can change; confirm source terms before expanding distribution.
 

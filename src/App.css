@@ -646,13 +646,6 @@ a:focus-visible {
   color: var(--accent);
 }
 
-.card-index {
-  color: var(--faint);
-  font-family: var(--serif);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .story-card h2 {
   margin: 13px 0 8px;
   color: var(--ink);
