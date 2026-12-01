@@ -434,9 +434,12 @@ function App() {
           href={navigation[0].href}
           onClick={(event) => navigate(event, navigation[0])}
         >
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="sun" />
-          </span>
+          <img
+            alt=""
+            aria-hidden="true"
+            className="brand-mark"
+            src={`${basePath}newsdaily-mark.svg`}
+          />
           <span>newsdaily</span>
         </a>
         <p className="topbar-note">A little news. A little context.</p>

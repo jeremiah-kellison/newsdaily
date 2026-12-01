@@ -28,16 +28,7 @@
 .brand-mark {
   width: 31px;
   height: 31px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  border: 1px solid var(--accent-soft);
-  border-radius: 50%;
-}
-
-.brand-mark svg {
-  width: 17px;
-  height: 17px;
+  display: block;
 }
 
 .topbar-note {
